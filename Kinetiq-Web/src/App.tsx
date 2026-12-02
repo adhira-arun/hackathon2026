@@ -8,6 +8,7 @@ import NeckExtension from './NeckExtension'
 import './App.css'
 import { fetchReports } from './api'
 import ReportReviewPanel from './ReportReviewPanel'
+import BrandLogo from './BrandLogo'
 
 type SessionReport = KneeSessionReport | NeckSessionReport
 
@@ -20,9 +21,9 @@ const accounts: Account[] = [
   { username: 'ot.admin', password: '1234', role: 'ot', name: 'Dr. Who' },
 ]
 
-const REPORTS_KEY = 'kinetiq.sessionReports'
-const REST_SETTING_KEY = 'kinetiq.ot.restSeconds'
-const patientRestKey = (username: string) => `kinetiq.ot.restSeconds.${username}`
+const REPORTS_KEY = 'kinetiQ.sessionReports'
+const REST_SETTING_KEY = 'kinetiQ.ot.restSeconds'
+const patientRestKey = (username: string) => `kinetiQ.ot.restSeconds.${username}`
 const DEFAULT_REST_SECONDS = 45
 
 function readPatientRestSeconds(username: string) {
@@ -41,8 +42,8 @@ function readReports(): SessionReport[] {
 }
 
 
-const WEEKLY_CHECKLIST_KEY = 'kinetiq.weeklyChecklist'
-const NECK_WEEKLY_CHECKLIST_KEY = 'kinetiq.neckWeeklyChecklist'
+const WEEKLY_CHECKLIST_KEY = 'kinetiQ.weeklyChecklist'
+const NECK_WEEKLY_CHECKLIST_KEY = 'kinetiQ.neckWeeklyChecklist'
 const DEMO_COMPLETED_WEEK = '2026-11-08'
 
 const WEEKLY_EXERCISES = [
@@ -110,13 +111,13 @@ function App() {
   const [error, setError] = useState('')
   const [reports, setReports] = useState<SessionReport[]>(readReports)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    const saved = localStorage.getItem('kinetiq.theme')
+    const saved = localStorage.getItem('kinetiQ.theme')
     return saved === 'dark' ? 'dark' : 'light'
   })
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    localStorage.setItem('kinetiq.theme', theme)
+    localStorage.setItem('kinetiQ.theme', theme)
   }, [theme])
 
   function toggleTheme() {
@@ -193,9 +194,7 @@ function App() {
           <Brand />
           <section className="login-card">
             <div className="welcome">
-              <span className="eyebrow">REHABILITATION, REIMAGINED</span>
-              <h2>Welcome back.</h2>
-              <p>Sign in to continue your rehabilitation journey.</p>
+              <h2>Welcome back</h2>
             </div>
             <form onSubmit={handleLogin}>
               <label htmlFor="username">Username</label>
@@ -203,7 +202,8 @@ function App() {
                 id="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter your username"
+                placeholder="Username"
+                autoComplete="username"
                 required
               />
               <label htmlFor="password">Password</label>
@@ -212,20 +212,18 @@ function App() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder="Password"
+                autoComplete="current-password"
                 required
               />
               {error && <p className="error-message" role="alert">{error}</p>}
-              <button type="submit">Sign in <span>→</span></button>
+              <button type="submit">Log in</button>
             </form>
             <div className="login-footer">
               <span>DEMO ACCESS</span>
-              <span>© 2026 KINETIQ</span>
+              <span>© 2026 kinetiQ</span>
             </div>
           </section>
-          <p className="support-text">
-            Need assistance? Contact your occupational therapist.
-          </p>
         </div>
       </main>
     )
@@ -286,8 +284,8 @@ function Brand() {
           />
         </svg>
       </div>
-      <h1>kinetiq</h1>
-      <p>INTELLIGENCE IN EVERY MOVEMENT</p>
+      <h1>kinetiQ</h1>
+      <p>MOVE. TRACK. IMPROVE.</p>
     </div>
   )
 }
@@ -307,10 +305,7 @@ function Header({
 }) {
   return (
     <header className="app-header">
-      <div className="header-brand">
-        <span className="mini-mark">k.</span>
-        <span>kinetiq</span>
-      </div>
+      <BrandLogo />
       <div className="header-right">
         <span className="user-label">{name} · {role}</span>
         <button
@@ -389,6 +384,7 @@ function PatientDashboard({
 
   function handleSessionComplete(report: KneeSessionReport) {
     onReport(report)
+    setShowSession(false)
     if (report.status === 'completed' && selectedDay !== null) {
       completeDay(selectedDay)
     }
@@ -401,12 +397,12 @@ function PatientDashboard({
 
     return isStanding ? (
       <StandingKneeSession
-        onBack={() => setShowSession(false)}
+        onBack={() => { setShowSession(false); setSelectedDay(null) }}
         onComplete={handleSessionComplete}
       />
     ) : (
       <KneeSession
-        onBack={() => setShowSession(false)}
+        onBack={() => { setShowSession(false); setSelectedDay(null) }}
         onComplete={handleSessionComplete}
       />
     )
@@ -421,60 +417,36 @@ function PatientDashboard({
         <Header name={account.name} role="Patient" logout={logout} theme={theme} toggleTheme={toggleTheme} />
         <main className="dashboard-content">
           <button className="back-link" onClick={() => setSelectedDay(null)}>
-            ← Back to weekly plan
+            ← Back
           </button>
 
-          <span className="eyebrow">
-            {selectedExercise.day.toUpperCase()} · KNEE EXERCISE
-          </span>
+          <span className="eyebrow">{selectedExercise.day.toUpperCase()}</span>
           <h2>{selectedExercise.exercise}</h2>
 
-          <section className="program-card">
-            <div>
-              <span className="eyebrow">YOUR EXERCISE</span>
-              <h3>2 sets of 10</h3>
-              <p>Follow the steps from your therapist.</p>
+          <section className="patient-exercise-list" aria-label="Exercises for this day">
+            <h3>Today's exercise</h3>
+            <div className="patient-exercise-item">
+              <strong>{selectedExercise.exercise}</strong>
+              <span>2 sets × 10 reps</span>
             </div>
           </section>
 
-          {selectedExercise.type === 'tracked' ? (
-            <>
-              <button
-                className="primary-action"
-                onClick={() => setShowSession(true)}
-              >
-                {completedDays.includes(selectedDay) ? 'Replay' : 'Start'}
-              </button>
-            </>
-          ) : (
-            <>
-              <div className="exercise-row">
-                <strong>Standing knee raises</strong>
-                <p>
-                  Stand in a stable position and perform the exercise according
-                  to your therapist's instructions.
-                </p>
-                <p>Complete 2 sets of 10 repetitions.</p>
-              </div>
-              <p className="demo-note">
-                Manual completion for this demonstration. Camera tracking for
-                standing knee raises has not been implemented yet.
-              </p>
-              <button
-                className="primary-action"
-                onClick={() => completeDay(selectedDay)}
-              >
-                {completedDays.includes(selectedDay)
-                  ? 'Return to weekly plan →'
-                  : 'Mark exercise complete →'}
-              </button>
-            </>
-          )}
+          <button
+            className="primary-action"
+            onClick={() => {
+              if (selectedExercise.type === 'tracked') {
+                setShowSession(true)
+              } else {
+                completeDay(selectedDay)
+              }
+            }}
+          >
+            {completedDays.includes(selectedDay) ? 'Replay' : 'Start'}
+          </button>
 
           {completedDays.includes(selectedDay) && (
             <p className="completion-message">
-              <span>✓</span> This day is marked completed. You can reopen it
-              for demonstration purposes.
+              <span>✓</span> Complete. You can replay this demo.
             </p>
           )}
         </main>
@@ -489,49 +461,28 @@ function PatientDashboard({
     <div className="dashboard">
       <Header name={account.name} role="Patient" logout={logout} theme={theme} toggleTheme={toggleTheme} />
       <main className="dashboard-content">
-        <span className="eyebrow">YOUR REHABILITATION JOURNEY</span>
-        <h2>Welcome, {account.name.split(' ')[0]}.</h2>
-        <p className="dashboard-subtitle">
-          Small movements. Meaningful progress.
-        </p>
+        <h2 className="patient-welcome">Welcome, Knee</h2>
 
-        <section className="program-card">
-          <div>
-            <span className="eyebrow">YOUR ACTIVE PROGRAM</span>
-            <h3>Knee Rehabilitation</h3>
-            <p>Your personalized weekly exercise plan is ready.</p>
-          </div>
-        </section>
-
-        <section className="weekly-progress-card">
-          <div className="weekly-progress-heading">
-            <div>
-              <span className="eyebrow">WEEKLY ACTIVITY</span>
-              <h3>Your weekly progress</h3>
-            </div>
+        <section className="patient-progress-card">
+          <div className="patient-progress-heading">
+            <h3>Weekly progress</h3>
             <strong>{completedCount}/7</strong>
           </div>
           <div
-            className="weekly-progress-track"
+            className="patient-progress-track"
             role="progressbar"
-            aria-label="Weekly exercise progress"
+            aria-label="Weekly progress"
             aria-valuenow={completedCount}
             aria-valuemin={0}
             aria-valuemax={7}
           >
             <div style={{ width: `${progress}%` }} />
           </div>
-          <p>{completedCount} of 7 days completed this week.</p>
         </section>
 
-        <div className="weekly-plan-heading">
-          <div>
-            <span className="eyebrow">SUNDAY – SATURDAY</span>
-            <h3 className="section-heading">Your weekly exercises</h3>
-          </div>
-        </div>
+        <h3 className="patient-weekly-title">Weekly plan</h3>
 
-        <div className="weekly-checklist">
+        <div className="patient-day-grid">
           {WEEKLY_EXERCISES.map((item, index) => {
             const date = weekDates[index]
             const isCompleted = completedDays.includes(index)
@@ -540,77 +491,63 @@ function PatientDashboard({
               date >
               new Date(today.getFullYear(), today.getMonth(), today.getDate())
 
-            const availabilityLabel = isFuture
-              ? `Available ${item.day} at 12:00 AM`
+            const status = isCompleted
+              ? 'Complete'
               : isToday
-                ? 'Available today'
-                : 'Available'
+                ? 'Start'
+                : isFuture
+                  ? 'Coming up'
+                  : 'Incomplete'
+
+            const showLock = isCompleted || isFuture || (!isToday && !isFuture)
 
             return (
               <button
                 key={item.day}
-                className={`weekly-day-card ${
-                  isCompleted ? 'completed' : ''
-                } ${isFuture ? 'future-day' : ''} ${
-                  isToday ? 'current-day' : ''
-                }`}
+                className={`patient-day-card ${
+                  isCompleted ? 'is-complete' : ''
+                } ${isToday && !isCompleted ? 'is-today' : ''} ${
+                  isFuture ? 'is-future' : ''
+                } ${!isCompleted && !isToday && !isFuture ? 'is-incomplete' : ''}`}
                 onClick={() => setSelectedDay(index)}
-                aria-label={`${item.day}: ${item.exercise}. ${
-                  isCompleted
-                    ? 'Completed. Click to replay demo.'
-                    : isFuture
-                      ? `${availabilityLabel}. Demo access enabled.`
-                      : availabilityLabel
-                }`}
+                aria-label={`${item.day}, ${date.toLocaleDateString(undefined, {
+                  month: 'long',
+                  day: 'numeric',
+                })}. ${status}. Demo access is available.`}
               >
-                <div className="weekly-day-name">
-                  <span>{item.day.slice(0, 3)}</span>
-                  <small>
+                <span className="patient-day-date">
+                  <span className="patient-day-weekday">
+                    {date.toLocaleDateString(undefined, { weekday: 'short' })}
+                  </span>
+                  <span className="patient-day-monthday">
                     {date.toLocaleDateString(undefined, {
                       month: 'short',
                       day: 'numeric',
                     })}
-                  </small>
-                </div>
-
-                <div className="weekly-day-info">
-                  <strong>{item.exercise}</strong>
-                  <small>2 sets × 10 reps</small>
-                  <span className={`weekly-day-status-label ${isCompleted ? 'is-completed' : isToday ? 'is-today' : ''}`}>
-                    {isCompleted
-                      ? 'Completed'
-                      : isToday
-                        ? 'Ready to start'
-                        : isFuture
-                          ? 'Coming up'
-                          : 'Available'}
                   </span>
-                  {isCompleted && (
-                    <span className="weekly-day-replay">Demo replay available</span>
-                  )}
-                </div>
-
-                <div className="weekly-day-indicator">
-                  {isCompleted ? (
-                    <span className="weekly-lock-symbol" aria-label="Completed and locked">🔒</span>
-                  ) : isFuture ? (
-                    <span className="weekly-lock">◷</span>
-                  ) : (
-                    <span className="weekly-open">→</span>
-                  )}
-                </div>
+                </span>
+                {showLock ? (
+                  <span className="patient-day-lock" aria-label="Locked">
+                    🔒
+                  </span>
+                ) : (
+                  <span className="patient-day-lock-placeholder" aria-hidden="true" />
+                )}
+                <span className={`patient-day-status ${
+                  isCompleted
+                    ? 'status-complete'
+                    : isToday
+                      ? 'status-start'
+                      : isFuture
+                        ? 'status-upcoming'
+                        : 'status-incomplete'
+                }`}>
+                  {status}
+                </span>
               </button>
             )
           })}
         </div>
-
-        <p className="demo-note">
-          November 8–13 are marked completed for this demonstration. Completed
-          days show a lock icon and remain clickable for demo replay.
-        </p>
-        <p className="demo-note">
-          Follow your occupational therapist's prescribed exercise plan.
-        </p>
       </main>
     </div>
   )
@@ -681,6 +618,7 @@ function NeckDashboard({
 
   function handleSessionComplete(report: NeckSessionReport) {
     onReport(report)
+    setShowSession(false)
     if (report.status === 'completed' && selectedDay !== null) {
       completeDay(selectedDay)
     }
@@ -690,12 +628,12 @@ function NeckDashboard({
     const selected = neckExercises[selectedDay]
     return selected.id === 'side-bends' ? (
       <NeckSideBends
-        onBack={() => setShowSession(false)}
+        onBack={() => { setShowSession(false); setSelectedDay(null) }}
         onComplete={handleSessionComplete}
       />
     ) : (
       <NeckExtension
-        onBack={() => setShowSession(false)}
+        onBack={() => { setShowSession(false); setSelectedDay(null) }}
         onComplete={handleSessionComplete}
       />
     )
@@ -709,23 +647,23 @@ function NeckDashboard({
         <Header name={account.name} role="Patient" logout={logout} theme={theme} toggleTheme={toggleTheme} />
         <main className="dashboard-content">
           <button className="back-link" onClick={() => setSelectedDay(null)}>
-            ← Back to weekly plan
+            ← Back
           </button>
-          <span className="eyebrow">{selectedExercise.day.toUpperCase()} · NECK EXERCISE</span>
+          <span className="eyebrow">{selectedExercise.day.toUpperCase()}</span>
           <h2>{selectedExercise.exercise}</h2>
-          <section className="program-card">
-            <div>
-              <span className="eyebrow">YOUR EXERCISE</span>
-              <h3>2 sets of 10</h3>
-              <p>Follow the steps from your therapist.</p>
+          <section className="patient-exercise-list" aria-label="Exercises for this day">
+            <h3>Today's exercise</h3>
+            <div className="patient-exercise-item">
+              <strong>{selectedExercise.exercise}</strong>
+              <span>2 sets × 10 reps</span>
             </div>
           </section>
           <button className="primary-action" onClick={() => setShowSession(true)}>
-            {completedDays.includes(selectedDay) ? 'Replay exercise' : 'Start exercise'}
+            {completedDays.includes(selectedDay) ? 'Replay' : 'Start'}
           </button>
           {completedDays.includes(selectedDay) && (
             <p className="completion-message">
-              <span>✓</span> This day is marked completed. You can reopen it for demonstration purposes.
+              <span>✓</span> Complete. You can replay this demo.
             </p>
           )}
         </main>
@@ -740,93 +678,92 @@ function NeckDashboard({
     <div className="dashboard">
       <Header name={account.name} role="Patient" logout={logout} theme={theme} toggleTheme={toggleTheme} />
       <main className="dashboard-content">
-        <span className="eyebrow">YOUR REHABILITATION JOURNEY</span>
-        <h2>Welcome, {account.name.split(' ')[0]}.</h2>
-        <p className="dashboard-subtitle">Move comfortably. Build confidence. Track your progress.</p>
+        <h2 className="patient-welcome">Welcome, Neck</h2>
 
-        <section className="program-card">
-          <div>
-            <span className="eyebrow">YOUR ACTIVE PROGRAM</span>
-            <h3>Neck Rehabilitation</h3>
-            <p>Your personalized cervical mobility program.</p>
-          </div>
-        </section>
-
-        <section className="weekly-progress-card">
-          <div className="weekly-progress-heading">
-            <div>
-              <span className="eyebrow">WEEKLY ACTIVITY</span>
-              <h3>Your weekly progress</h3>
-            </div>
+        <section className="patient-progress-card">
+          <div className="patient-progress-heading">
+            <h3>Weekly progress</h3>
             <strong>{completedCount}/7</strong>
           </div>
           <div
-            className="weekly-progress-track"
+            className="patient-progress-track"
             role="progressbar"
-            aria-label="Weekly neck exercise progress"
+            aria-label="Weekly progress"
             aria-valuenow={completedCount}
             aria-valuemin={0}
             aria-valuemax={7}
           >
             <div style={{ width: `${progress}%` }} />
           </div>
-          <p>{completedCount} of 7 days completed this week.</p>
         </section>
 
-        <div className="weekly-plan-heading">
-          <div>
-            <span className="eyebrow">SUNDAY – SATURDAY</span>
-            <h3 className="section-heading">Your weekly exercises</h3>
-          </div>
-        </div>
+        <h3 className="patient-weekly-title">Weekly plan</h3>
 
-        <div className="weekly-checklist">
+        <div className="patient-day-grid">
           {neckExercises.map((item, index) => {
             const date = weekDates[index]
             const isCompleted = completedDays.includes(index)
             const isToday = localDateKey(date) === localDateKey(today)
-            const isFuture = date > new Date(today.getFullYear(), today.getMonth(), today.getDate())
-            const availabilityLabel = isFuture
-              ? `Available ${item.day} at 12:00 AM`
-              : isToday ? 'Available today' : 'Available'
+            const isFuture =
+              date > new Date(today.getFullYear(), today.getMonth(), today.getDate())
+
+            const status = isCompleted
+              ? 'Complete'
+              : isToday
+                ? 'Start'
+                : isFuture
+                  ? 'Coming up'
+                  : 'Incomplete'
+
+            const showLock = isCompleted || isFuture || (!isToday && !isFuture)
 
             return (
               <button
                 key={item.day}
-                className={`weekly-day-card ${isCompleted ? 'completed' : ''} ${isFuture ? 'future-day' : ''} ${isToday ? 'current-day' : ''}`}
+                className={`patient-day-card ${
+                  isCompleted ? 'is-complete' : ''
+                } ${isToday && !isCompleted ? 'is-today' : ''} ${
+                  isFuture ? 'is-future' : ''
+                } ${!isCompleted && !isToday && !isFuture ? 'is-incomplete' : ''}`}
                 onClick={() => setSelectedDay(index)}
-                aria-label={`${item.day}: ${item.exercise}. ${isCompleted ? 'Completed. Click to replay.' : availabilityLabel}`}
+                aria-label={`${item.day}, ${date.toLocaleDateString(undefined, {
+                  month: 'long',
+                  day: 'numeric',
+                })}. ${status}. Demo access is available.`}
               >
-                <div className="weekly-day-name">
-                  <span>{item.day.slice(0, 3)}</span>
-                  <small>{date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small>
-                </div>
-                <div className="weekly-day-info">
-                  <strong>{item.exercise}</strong>
-                  <small>2 sets × 10 reps</small>
-                  <span className={`weekly-day-status-label ${isCompleted ? 'is-completed' : isToday ? 'is-today' : ''}`}>
-                    {isCompleted ? 'Completed' : isToday ? 'Ready to start' : isFuture ? 'Coming up' : 'Available'}
+                <span className="patient-day-date">
+                  <span className="patient-day-weekday">
+                    {date.toLocaleDateString(undefined, { weekday: 'short' })}
                   </span>
-                  {isCompleted && <span className="weekly-day-replay">Demo replay available</span>}
-                </div>
-                <div className="weekly-day-indicator">
-                  {isCompleted ? (
-                    <span className="weekly-lock-symbol" aria-label="Completed and locked">🔒</span>
-                  ) : isFuture ? (
-                    <span className="weekly-lock">◷</span>
-                  ) : (
-                    <span className="weekly-open">→</span>
-                  )}
-                </div>
+                  <span className="patient-day-monthday">
+                    {date.toLocaleDateString(undefined, {
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </span>
+                </span>
+                {showLock ? (
+                  <span className="patient-day-lock" aria-label="Locked">
+                    🔒
+                  </span>
+                ) : (
+                  <span className="patient-day-lock-placeholder" aria-hidden="true" />
+                )}
+                <span className={`patient-day-status ${
+                  isCompleted
+                    ? 'status-complete'
+                    : isToday
+                      ? 'status-start'
+                      : isFuture
+                        ? 'status-upcoming'
+                        : 'status-incomplete'
+                }`}>
+                  {status}
+                </span>
               </button>
             )
           })}
         </div>
-
-        <p className="demo-note">
-          November 8–13 are marked completed for this demonstration. Completed days show a lock icon and remain clickable for demo replay.
-        </p>
-        <p className="demo-note">Follow your occupational therapist's prescribed exercise plan.</p>
       </main>
     </div>
   )
@@ -1033,6 +970,37 @@ function NeckReportDetail({ report }: { report: NeckSessionReport }) {
         </div>
       </div>
 
+      <section className="neck-report-section ot-patient-feedback">
+        <h4>Patient feedback — priority for OT review</h4>
+        <div className="ot-feedback-grid">
+          <div>
+            <strong>Before exercise</strong>
+            <span>{report.patientFeedback.before.label}{report.patientFeedback.before.rating !== null ? ` (${report.patientFeedback.before.rating}/10)` : ''}</span>
+            {report.patientFeedback.before.comment && <p>{report.patientFeedback.before.comment}</p>}
+          </div>
+          <div>
+            <strong>During exercise</strong>
+            <span>{report.patientFeedback.during.label}{report.patientFeedback.during.rating !== null ? ` (${report.patientFeedback.during.rating}/10)` : ''}</span>
+            {report.patientFeedback.during.comment && <p>{report.patientFeedback.during.comment}</p>}
+          </div>
+          <div>
+            <strong>After exercise</strong>
+            <span>{report.patientFeedback.postExercise?.label ?? 'Not provided'}{report.patientFeedback.postExercise?.rating !== null && report.patientFeedback.postExercise?.rating !== undefined ? ` (${report.patientFeedback.postExercise.rating}/10)` : ''}</span>
+            {report.patientFeedback.postExercise?.comment && <p>{report.patientFeedback.postExercise.comment}</p>}
+          </div>
+        </div>
+      </section>
+      {report.safetyConfirmation && (
+        <section className="neck-report-section ot-patient-feedback">
+          <h4>Patient safety check</h4>
+          <div className="ot-feedback-grid">
+            <div><strong>Exercise space</strong><span>{report.safetyConfirmation.spaceClear ? 'Confirmed clear' : 'Not confirmed'}</span></div>
+            <div><strong>Chair or support</strong><span>{report.safetyConfirmation.supportStable ? 'Confirmed stable' : 'Not confirmed'}</span></div>
+            <div><strong>Camera</strong><span>{report.safetyConfirmation.cameraReady ? 'Confirmed ready' : 'Not confirmed'}</span></div>
+          </div>
+        </section>
+      )}
+
       <section className="neck-report-section">
         <div className="neck-report-section-heading">
           <div>
@@ -1138,6 +1106,8 @@ function NeckReportDetail({ report }: { report: NeckSessionReport }) {
             totalRepetitions: report.totalRepetitions,
             sets: report.sets,
             movementMetrics: report.movementMetrics,
+            patientFeedback: report.patientFeedback,
+            safetyConfirmation: report.safetyConfirmation,
             aiAnalysisInput: report.aiAnalysisInput,
           }, null, 2)}
         </pre>
@@ -1368,27 +1338,42 @@ function OtDashboard({
                       <div className="ot-feedback-grid">
                         <div>
                           <strong>Before exercise</strong>
-                          <span>{selectedReport.patientFeedback?.before?.label ?? 'Not provided'}{selectedReport.patientFeedback?.before?.rating ? ` (${selectedReport.patientFeedback.before.rating}/5)` : ''}</span>
+                          <span>{selectedReport.patientFeedback?.before?.label ?? 'Not provided'}{selectedReport.patientFeedback?.before?.rating !== null && selectedReport.patientFeedback?.before?.rating !== undefined ? ` (${selectedReport.patientFeedback.before.rating}/10)` : ''}</span>
                           {selectedReport.patientFeedback?.before?.comment && <p>{selectedReport.patientFeedback.before.comment}</p>}
                         </div>
                         <div>
                           <strong>During exercise</strong>
-                          <span>{selectedReport.patientFeedback?.during?.label ?? 'Not provided'}{selectedReport.patientFeedback?.during?.rating ? ` (${selectedReport.patientFeedback.during.rating}/5)` : ''}</span>
+                          <span>{selectedReport.patientFeedback?.during?.label ?? 'Not provided'}{selectedReport.patientFeedback?.during?.rating !== null && selectedReport.patientFeedback?.during?.rating !== undefined ? ` (${selectedReport.patientFeedback.during.rating}/10)` : ''}</span>
                           {selectedReport.patientFeedback?.during?.comment && <p>{selectedReport.patientFeedback.during.comment}</p>}
+                        </div>
+                        <div>
+                          <strong>After exercise</strong>
+                          <span>{selectedReport.patientFeedback?.postExercise?.label ?? 'Not provided'}{selectedReport.patientFeedback?.postExercise?.rating !== null && selectedReport.patientFeedback?.postExercise?.rating !== undefined ? ` (${selectedReport.patientFeedback.postExercise.rating}/10)` : ''}</span>
+                          {selectedReport.patientFeedback?.postExercise?.comment && <p>{selectedReport.patientFeedback.postExercise.comment}</p>}
                         </div>
                       </div>
                     </section>
+                    {selectedReport.safetyConfirmation && (
+                      <section className="ot-patient-feedback" aria-labelledby="safety-confirmation-heading">
+                        <h4 id="safety-confirmation-heading">Patient safety check</h4>
+                        <div className="ot-feedback-grid">
+                          <div><strong>Exercise space</strong><span>{selectedReport.safetyConfirmation.spaceClear ? 'Confirmed clear' : 'Not confirmed'}</span></div>
+                          <div><strong>Chair or support</strong><span>{selectedReport.safetyConfirmation.supportStable ? 'Confirmed stable' : 'Not confirmed'}</span></div>
+                          <div><strong>Camera</strong><span>{selectedReport.safetyConfirmation.cameraReady ? 'Confirmed ready' : 'Not confirmed'}</span></div>
+                        </div>
+                      </section>
+                    )}
                     <div className="report-metrics">
                       <div>
                         <span>REPS COMPLETED</span>
                         <strong>{selectedReport.totalRepetitions}/{selectedReport.targetSets * selectedReport.targetRepetitionsPerSet}</strong>
                       </div>
                       <div>
-                        <span>BEST EXTENSION</span>
+                        <span>{selectedReport.exercise === 'Standing knee raise' ? 'BEST ESTIMATED HIP ANGLE' : 'BEST EXTENSION'}</span>
                         <strong>{selectedReport.bestExtensionAngle ?? '--'}°</strong>
                       </div>
                       <div>
-                        <span>AVERAGE EXTENSION</span>
+                        <span>{selectedReport.exercise === 'Standing knee raise' ? 'AVERAGE ESTIMATED HIP ANGLE' : 'AVERAGE EXTENSION'}</span>
                         <strong>{selectedReport.averageExtensionAngle ?? '--'}°</strong>
                       </div>
                     </div>
@@ -1412,6 +1397,7 @@ function OtDashboard({
                         patientFeedback: selectedReport.patientFeedback,
                         bestExtensionAngle: selectedReport.bestExtensionAngle,
                         averageExtensionAngle: selectedReport.averageExtensionAngle,
+                        safetyConfirmation: selectedReport.safetyConfirmation,
                         aiAnalysisInput: selectedReport.aiAnalysisInput,
                       }, null, 2)}</pre>
                     </details>

@@ -1308,7 +1308,7 @@ form button span {
 
 
 /* =========================================================
-   KINETIQ WEEKLY PLAN — HORIZONTAL DAY TILES
+   kinetiQ WEEKLY PLAN — HORIZONTAL DAY TILES
    Appended overrides; original login, OT and session styles retained.
    ========================================================= */
 
@@ -2281,24 +2281,24 @@ form button span {
 
 
 /* =========================================================
-   KINETIQ ACCESSIBILITY SYSTEM
+   kinetiQ ACCESSIBILITY SYSTEM
    WCAG AA-oriented colors, 14pt minimum text, light/dark themes
    ========================================================= */
 
 :root {
   color-scheme: light;
-  --page: #F7F5EF;
+  --page: #F5F2EC;
   --surface: #FFFFFF;
-  --surface-alt: #ECEAE3;
-  --text: #202124;
-  --muted: #45484D;
-  --border: #767676;
-  --primary: #123B63;
-  --primary-hover: #0B2D4D;
+  --surface-alt: #EAE5DC;
+  --text: #292725;
+  --muted: #514D48;
+  --border: #77716A;
+  --primary: #173D60;
+  --primary-hover: #102D48;
   --primary-text: #FFFFFF;
-  --success: #146B3A;
+  --success: #176B3A;
   --success-bg: #E7F2EA;
-  --danger: #8B1E1E;
+  --danger: #A32121;
   --danger-bg: #FCE8E6;
   --warning: #754900;
   --warning-bg: #FFF2CC;
@@ -2309,22 +2309,22 @@ form button span {
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #171C24;
-  --surface: #252D38;
-  --surface-alt: #303A47;
-  --text: #F5F5F5;
-  --muted: #D5DCE5;
-  --border: #8994A3;
-  --primary: #315E91;
-  --primary-hover: #4778AE;
-  --primary-text: #FFFFFF;
-  --success: #6EE7A0;
-  --success-bg: #183B2A;
-  --danger: #FF8A80;
-  --danger-bg: #4A2424;
-  --warning: #FFD166;
+  --page: #211E1B;
+  --surface: #302B26;
+  --surface-alt: #403931;
+  --text: #FFF9F0;
+  --muted: #E5DCD0;
+  --border: #B9AA98;
+  --primary: #D6BEA0;
+  --primary-hover: #E6CFB3;
+  --primary-text: #29231D;
+  --success: #8BE0A5;
+  --success-bg: #203B2B;
+  --danger: #FF9B91;
+  --danger-bg: #512B29;
+  --warning: #FFD58A;
   --warning-bg: #493817;
-  --focus: #8CC8FF;
+  --focus: #FFD58A;
   --shadow: rgba(0, 0, 0, 0.35);
 }
 
@@ -3170,4 +3170,961 @@ textarea {
   .pain-scale-anchors {
     font-size: 14px;
   }
+}
+
+
+/* =============================================
+   kinetiQ LOGIN PAGE — SIMPLE AND ACCESSIBLE
+   ============================================= */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background: var(--page) !important;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 480px;
+}
+
+.login-theme-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 22px;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.brand-mark {
+  color: var(--text) !important;
+}
+
+.brand h1 {
+  color: var(--text) !important;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: -2px;
+}
+
+.brand > p {
+  color: var(--muted) !important;
+  font-size: 18.67px !important;
+  font-weight: 700;
+  letter-spacing: 1px !important;
+}
+
+.login-card {
+  width: 100%;
+  padding: 34px;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 2px solid var(--border) !important;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px var(--shadow);
+}
+
+.welcome {
+  text-align: left;
+  margin-bottom: 26px;
+}
+
+.welcome h2 {
+  margin: 0;
+  color: var(--text) !important;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.login-card .welcome p,
+.login-card .welcome .eyebrow {
+  display: none !important;
+}
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-card form label {
+  display: block;
+  margin: 0 0 9px;
+  color: var(--text) !important;
+  font-size: 20px !important;
+  font-weight: 700;
+}
+
+.login-card form input {
+  width: 100%;
+  min-height: 58px;
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  color: var(--text) !important;
+  background: var(--surface) !important;
+  border: 2px solid var(--border) !important;
+  border-radius: 8px;
+  font-size: 19px !important;
+}
+
+.login-card form input::placeholder {
+  color: var(--muted) !important;
+  opacity: 1;
+}
+
+.login-card form button {
+  width: 100%;
+  min-height: 60px;
+  margin-top: 4px;
+  padding: 12px 20px;
+  background: var(--primary) !important;
+  color: var(--primary-text) !important;
+  border: 2px solid var(--primary) !important;
+  border-radius: 8px;
+  font-size: 21px !important;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.login-card form button:hover {
+  background: var(--primary-hover) !important;
+}
+
+.login-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 18px;
+  color: var(--muted) !important;
+  border-top: 2px solid var(--border) !important;
+  font-size: 16px !important;
+  font-weight: 700;
+  letter-spacing: 0 !important;
+}
+
+.login-theme-row .theme-toggle {
+  min-height: 48px;
+  padding: 10px 16px;
+  color: var(--text) !important;
+  background: var(--surface) !important;
+  border: 2px solid var(--border) !important;
+  border-radius: 8px;
+  font-size: 18.67px !important;
+  font-weight: 700;
+}
+
+.login-card form input:focus-visible,
+.login-card form button:focus-visible,
+.login-theme-row .theme-toggle:focus-visible {
+  outline: 4px solid var(--focus) !important;
+  outline-offset: 4px !important;
+}
+
+@media (max-width: 520px) {
+  .login-page {
+    padding: 20px 14px;
+  }
+
+  .login-card {
+    padding: 26px 20px;
+  }
+
+  .brand h1 {
+    font-size: 46px;
+  }
+
+  .welcome h2 {
+    font-size: 30px;
+  }
+
+  .login-footer {
+    flex-wrap: wrap;
+  }
+}
+
+
+/* =============================================
+   kinetiQ — LARGE-TEXT LOGIN UPDATE
+   Larger type, fields, and controls for easier reading
+   ============================================= */
+
+:root { font-size: 20px; }
+html { font-size: 20px; }
+body { font-size: 20px !important; line-height: 1.6; }
+
+.login-container { max-width: 540px; }
+.login-card { padding: 40px; }
+.brand { margin-bottom: 34px; }
+.brand-mark { width: 64px; height: 64px; }
+
+.brand h1 {
+  font-size: 60px;
+  letter-spacing: -2px;
+  line-height: 1.15;
+}
+
+.brand > p {
+  font-size: 20px !important;
+  line-height: 1.4;
+  letter-spacing: 1.2px !important;
+}
+
+.welcome h2 {
+  font-size: 40px;
+  line-height: 1.2;
+  margin-bottom: 30px;
+}
+
+.login-card form label {
+  font-size: 24px !important;
+  line-height: 1.35;
+  margin-bottom: 12px;
+}
+
+.login-card form input {
+  min-height: 68px;
+  padding: 14px 18px;
+  font-size: 22px !important;
+  line-height: 1.4;
+  margin-bottom: 28px;
+}
+
+.login-card form input::placeholder { font-size: 22px !important; }
+
+.login-card form button {
+  min-height: 68px;
+  font-size: 24px !important;
+  line-height: 1.3;
+  margin-top: 6px;
+}
+
+.login-footer {
+  font-size: 18px !important;
+  line-height: 1.4;
+  margin-top: 32px;
+  padding-top: 22px;
+}
+
+.login-theme-row .theme-toggle {
+  min-height: 56px;
+  padding: 12px 20px;
+  font-size: 20px !important;
+}
+
+.login-card form input:focus-visible,
+.login-card form button:focus-visible,
+.login-theme-row .theme-toggle:focus-visible {
+  outline-width: 5px !important;
+  outline-offset: 4px !important;
+}
+
+@media (max-width: 520px) {
+  .login-container { max-width: 100%; }
+  .login-card { padding: 30px 22px; }
+  .brand h1 { font-size: 52px; }
+  .brand > p { font-size: 17px !important; }
+  .welcome h2 { font-size: 36px; }
+  .login-card form label { font-size: 22px !important; }
+  .login-card form input {
+    min-height: 64px;
+    font-size: 20px !important;
+  }
+  .login-card form input::placeholder { font-size: 20px !important; }
+  .login-card form button {
+    min-height: 64px;
+    font-size: 22px !important;
+  }
+  .login-footer { font-size: 16px !important; }
+}
+
+
+/* =========================================================
+   PATIENT DASHBOARD REDESIGN — KNEE + NECK
+   Keeps the existing font family and overall page layout.
+   ========================================================= */
+
+.dashboard:not(.ot-dashboard) .dashboard-content > .patient-welcome {
+  margin: 28px 0 26px;
+  color: var(--text, #292725);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.patient-progress-card {
+  width: min(100%, 760px);
+  margin: 0 auto 34px;
+  padding: 18px 24px 20px;
+  border: 1.5px solid var(--border, #77716a);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  color: var(--text, #292725);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  text-align: left;
+}
+
+.patient-progress-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.patient-progress-heading h3 {
+  margin: 0;
+  color: var(--text, #292725);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.patient-progress-heading strong {
+  color: var(--text, #292725);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.patient-progress-track {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border, #77716a);
+  border-radius: 999px;
+  background: var(--surface-alt, #eae5dc);
+}
+
+.patient-progress-track > div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success, #28734b);
+  transition: width 180ms ease;
+}
+
+.patient-weekly-title {
+  margin: 0 0 14px;
+  color: var(--text, #292725);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.patient-day-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.patient-day-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 118px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 13px;
+  border: 1.5px solid var(--border, #77716a);
+  border-radius: 11px;
+  background: var(--surface, #fff);
+  color: var(--text, #292725);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.045);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.patient-day-card:hover {
+  border-color: var(--primary, #173d60);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09);
+}
+
+.patient-day-card:focus-visible,
+.patient-day-card:focus {
+  outline: 4px solid var(--focus, #005fcc);
+  outline-offset: 3px;
+}
+
+.patient-day-date {
+  display: block;
+  color: var(--text, #292725);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.patient-day-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.patient-day-status.status-incomplete {
+  color: var(--danger, #A32121);
+}
+
+.patient-day-status.status-complete {
+  color: var(--success, #176B3A);
+}
+
+.patient-day-status.status-start {
+  color: var(--primary, #173d60);
+}
+
+.patient-day-status.status-upcoming {
+  color: var(--muted, #514d48);
+}
+
+.patient-day-lock {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.patient-day-card.is-incomplete {
+  border-color: var(--danger, #A32121);
+}
+
+.patient-day-card.is-complete {
+  border-color: var(--success, #176B3A);
+  background: var(--surface-alt, #eae5dc);
+}
+
+.patient-day-card.is-today {
+  border: 2px solid var(--primary, #173d60);
+  background: var(--surface, #fff);
+  box-shadow: inset 0 0 0 1px var(--primary, #173d60);
+}
+
+.patient-day-card.is-future {
+  background: var(--surface-alt, #eae5dc);
+}
+
+.patient-exercise-list {
+  width: min(100%, 900px);
+  margin: 28px auto 24px;
+  padding: 24px;
+  border: 1.5px solid var(--border, #77716a);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  color: var(--text, #292725);
+  text-align: left;
+}
+
+.patient-exercise-list h3 {
+  margin: 0 0 18px;
+  color: var(--text, #292725);
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.patient-exercise-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border, #77716a);
+  color: var(--text, #292725);
+}
+
+.patient-exercise-item strong {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.patient-exercise-item span {
+  color: var(--muted, #514d48);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.dashboard:not(.ot-dashboard) .dashboard-content > .primary-action {
+  display: block;
+  width: min(100%, 900px);
+  min-height: 64px;
+  margin: 0 auto;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .patient-day-grid {
+    grid-template-columns: repeat(7, minmax(112px, 1fr));
+    overflow-x: auto;
+    padding: 3px 3px 12px;
+  }
+}
+
+@media (max-width: 650px) {
+  .dashboard:not(.ot-dashboard) .dashboard-content > .patient-welcome {
+    margin-top: 22px;
+    font-size: 36px;
+  }
+
+  .patient-progress-card {
+    padding: 16px 18px;
+    margin-bottom: 28px;
+  }
+
+  .patient-progress-heading h3 {
+    font-size: 20px;
+  }
+
+  .patient-progress-heading strong {
+    font-size: 27px;
+  }
+
+  .patient-weekly-title {
+    font-size: 21px;
+  }
+
+  .patient-day-grid {
+    grid-template-columns: repeat(7, 132px);
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+
+  .patient-day-card {
+    min-height: 112px;
+    padding: 14px 12px;
+    scroll-snap-align: start;
+  }
+
+  .patient-day-date {
+    font-size: 17px;
+  }
+
+  .patient-day-status {
+    font-size: 15px;
+  }
+
+  .patient-exercise-list {
+    padding: 19px;
+  }
+
+  .patient-exercise-item strong {
+    font-size: 19px;
+  }
+}
+
+/* Respect reduced-motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+  .patient-progress-track > div,
+  .patient-day-card {
+    transition: none !important;
+  }
+}
+
+
+/* =========================================================
+   PATIENT DAY TILES — LARGER TYPE + CLEAR DATE STACK
+   Applies to both Knee and Neck patient dashboards.
+   ========================================================= */
+
+.dashboard:not(.ot-dashboard) .dashboard-content {
+  max-width: 1120px;
+}
+
+.patient-day-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.patient-day-card {
+  min-height: 190px;
+  padding: 19px 16px 17px;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+  border-width: 2px;
+  border-radius: 13px;
+}
+
+.patient-day-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.patient-day-weekday {
+  display: block;
+  white-space: nowrap;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.patient-day-monthday {
+  display: block;
+  white-space: nowrap;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.patient-day-lock,
+.patient-day-lock-placeholder {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 27px;
+  margin-top: 1px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.patient-day-status {
+  display: block;
+  min-height: 28px;
+  margin-top: auto;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.patient-day-card.is-today {
+  border-width: 3px;
+}
+
+.patient-weekly-title {
+  font-size: 26px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 1100px) {
+  .dashboard:not(.ot-dashboard) .dashboard-content {
+    max-width: 100%;
+  }
+
+  .patient-day-grid {
+    grid-template-columns: repeat(7, minmax(145px, 1fr));
+    overflow-x: auto;
+    padding: 4px 4px 14px;
+  }
+}
+
+@media (max-width: 650px) {
+  .patient-day-grid {
+    grid-template-columns: repeat(7, 155px);
+    gap: 12px;
+  }
+
+  .patient-day-card {
+    min-height: 180px;
+    padding: 17px 15px;
+  }
+
+  .patient-day-weekday,
+  .patient-day-monthday {
+    font-size: 20px;
+  }
+
+  .patient-day-status {
+    font-size: 18px;
+  }
+}
+/* Center all content inside patient day tiles */
+.patient-day-card {
+  align-items: center !important;
+  text-align: center !important;
+}
+
+.patient-day-date {
+  align-items: center !important;
+  text-align: center !important;
+}
+
+.patient-day-lock,
+.patient-day-lock-placeholder {
+  justify-content: center !important;
+  width: 100%;
+}
+
+.patient-day-status {
+  text-align: center !important;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Make today's Start action stand out */
+.patient-day-status.status-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #19466C;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.patient-day-status.status-start::before {
+  content: "▶";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #19466C;
+  color: white;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+/* Dark mode: make Start highly visible */
+.dark-mode .patient-day-status.status-start,
+[data-theme="dark"] .patient-day-status.status-start {
+  color: #FFF9EF !important;
+}
+
+.dark-mode .patient-day-status.status-start::before,
+[data-theme="dark"] .patient-day-status.status-start::before {
+  background: #A3FF12 !important;
+  color: #211E1B !important;
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+  box-shadow: 0 0 0 3px rgba(242, 198, 109, 0.25);
+}
+/* Four-stage patient exercise workflow */
+.workflow-gate {
+  width: min(100% - 2rem, 760px);
+  margin: 0 auto;
+  padding-top: clamp(2rem, 6vw, 4.5rem);
+  padding-bottom: 4rem;
+}
+.workflow-step {
+  margin: 1.25rem 0 .5rem;
+  color: var(--muted, #746b61);
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.workflow-feedback-card,
+.workflow-safety-card {
+  margin-top: 2rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--border, #ded8d0);
+  border-radius: 20px;
+  background: var(--surface, #fffdf9);
+}
+.workflow-feedback-card h2,
+.workflow-safety-card h2 {
+  margin-top: 0;
+}
+.workflow-video-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 1.5rem;
+  border: 1px solid #e7e7e7;
+  border-radius: 12px;
+  background: #fff;
+}
+.workflow-safety-card > label {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  margin: 1.15rem 0;
+  color: var(--text, #302b26);
+  font-size: 1rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.workflow-safety-card input[type='checkbox'] {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 1.35rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--taupe, #76685b);
+}
+.workflow-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 1.5rem;
+}
+.workflow-actions .primary-action {
+  min-width: 180px;
+  min-height: 52px;
+}
+.workflow-actions .primary-action:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+
+/* Clickable exercise-header brand: exact login-screen mark + home shortcut */
+.header-brand-button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.header-brand-button .mini-mark {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+  font-size: 0;
+}
+.header-brand-button .mini-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.header-brand-button:focus-visible {
+  outline: 3px solid var(--focus, #526b83);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+.header-brand-button:hover {
+  opacity: .78;
+}
+
+/* KNEE SESSION — refreshed camera + demonstration layout */
+.knee-session-dashboard { min-height: 100vh; }
+.knee-session-header { position: relative !important; display: flex !important; flex-direction: row !important; justify-content: center !important; align-items: center !important; min-height: 76px; padding: 10px 34px; }
+.knee-session-wordmark {
+  position: relative;
+  left: auto;
+  transform: none;
+  margin: 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  padding: 8px 10px;
+  background: transparent;
+  color: #21170f;
+  font: inherit;
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -1.1px;
+  white-space: nowrap;
+}
+.knee-session-brand-mark {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+}
+.knee-session-brand-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+width: 82px; }
+.knee-session-content { max-width: 1600px; padding: 24px 34px 46px; text-align: center; }
+.knee-session-content > .eyebrow { display: block; font-size: 16px; font-weight: 750; letter-spacing: 1.2px; color: #514437; }
+.knee-session-content h1 { font-family: 'DM Sans', sans-serif; font-size: clamp(34px, 4vw, 54px); font-weight: 750; letter-spacing: -1.8px; margin: 5px 0 28px; color: #17120e; }
+.live-guidance-banner { min-height: 126px; border-radius: 28px; display: flex; align-items: center; justify-content: center; gap: 24px; padding: 18px 28px; margin: 0 0 24px; color: #fff; font-size: clamp(34px, 5.5vw, 68px); font-weight: 800; letter-spacing: -1.8px; line-height: 1.05; transition: background .2s ease; }
+.guidance-symbol { width: 76px; height: 76px; flex: 0 0 76px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: currentColor; font-size: 54px; line-height: 1; letter-spacing: 0; }
+.guidance-good { background: #31843a; }
+.guidance-good .guidance-symbol { color: #31843a; }
+.guidance-continue { background: #2876b9; }
+.guidance-continue .guidance-symbol { color: #2876b9; font-size: 25px; }
+.guidance-adjust { background: #d38a1d; }
+.guidance-adjust .guidance-symbol { color: #d38a1d; font-size: 42px; }
+.guidance-stop { background: #bd3535; }
+.guidance-stop .guidance-symbol { color: #bd3535; }
+.knee-session-layout { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(430px, 1fr); gap: 18px; align-items: stretch; text-align: left; }
+.knee-camera-card, .exercise-demo-card { border: 2px solid #d9cbbd; border-radius: 26px; background: rgba(255,255,255,.72); padding: 20px; min-width: 0; }
+.knee-camera-card { display: flex; flex-direction: column; }
+.knee-camera-card .camera-heading { margin-bottom: 16px; }
+.knee-camera-card .camera-heading strong, .knee-card-heading strong { font-size: 20px; font-weight: 800; letter-spacing: -.3px; color: #17120e; }
+.knee-camera-card .camera-heading p { font-size: 14px; margin-top: 5px; color: #655c52; }
+.knee-camera-card .camera-status { border-radius: 24px; padding: 9px 15px; font-size: 14px; font-weight: 700; color: #1e6c35; background: #e7f2e2; }
+.status-dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: #21ad4b; margin-right: 5px; vertical-align: -1px; }
+.knee-camera-card .camera-status:not(.active) { color: #746b60; background: #eee9e1; }
+.knee-camera-card .camera-status:not(.active) .status-dot { background: #aaa092; }
+.knee-camera-preview { aspect-ratio: 16 / 10; min-height: 340px; border-radius: 18px; background: #151a25; }
+.knee-camera-preview .camera-placeholder { background: #151a25; color: #fff; }
+.knee-camera-preview .camera-symbol { color: #fff; font-size: 60px; }
+.knee-camera-card .tracking-indicator { margin-top: 12px; font-size: 14px; }
+.knee-session-side-column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.exercise-demo-card { padding: 18px 20px 16px; }
+.knee-card-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.demo-play-icon { display: grid; place-items: center; width: 42px; height: 42px; border: 3px solid #21170f; border-radius: 50%; font-size: 17px; padding-left: 3px; color: #21170f; }
+.knee-demo-animation { border-radius: 18px; background: #f6e9dc; color: #39220d; padding: 14px 18px 10px; overflow: hidden; }
+.knee-demo-animation svg { width: 100%; height: 190px; display: block; }
+.demo-person-moving .demo-moving-leg { transform-origin: 471px 111px; animation: knee-extension-demo 2.4s ease-in-out infinite alternate; }
+@keyframes knee-extension-demo { from { transform: rotate(48deg); } to { transform: rotate(0deg); } }
+.demo-caption { display: flex; justify-content: center; gap: 16px; align-items: center; color: #604a35; font-size: 14px; font-weight: 700; }
+.demo-caption span { font-size: 21px; }
+.knee-session-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.knee-metric-tile { min-height: 132px; border: 2px solid #ddcbbb; border-radius: 24px; background: #f7eadd; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 12px 8px; text-align: center; }
+.knee-metric-tile span { font-size: 19px; font-weight: 850; color: #42270f; letter-spacing: .3px; }
+.knee-metric-tile strong { font-size: clamp(34px, 4vw, 58px); line-height: 1.12; font-weight: 850; color: #3c210b; letter-spacing: -1.5px; margin-top: 6px; }
+.knee-metric-tile.resting { border-color: #d9a44f; background: #fff0d8; }
+.knee-session-controls { margin-top: auto; }
+.knee-session-controls .primary-action { width: 100%; min-height: 54px; font-size: 17px; }
+.knee-demo-note { max-width: 1050px; margin: 24px auto 0; font-size: 13px; line-height: 1.6; }
+@media (max-width: 950px) {
+  .knee-session-layout { grid-template-columns: minmax(0, 1fr); }
+  .knee-camera-preview { min-height: 280px; }
+  .live-guidance-banner { min-height: 96px; font-size: clamp(28px, 6vw, 48px); gap: 14px; }
+  .guidance-symbol { width: 58px; height: 58px; flex-basis: 58px; font-size: 40px; }
+}
+@media (max-width: 560px) {
+  .knee-session-header { padding: 8px 18px; }
+  .knee-session-wordmark { font-size: 22px; gap: 7px; }
+  .knee-session-brand-mark { width: 29px; height: 29px; }
+  .knee-session-content { padding: 22px 16px 36px; }
+  .live-guidance-banner { border-radius: 18px; padding: 14px; font-size: 28px; letter-spacing: -.8px; }
+  .guidance-symbol { width: 46px; height: 46px; flex-basis: 46px; font-size: 32px; }
+  .knee-camera-card, .exercise-demo-card { padding: 14px; border-radius: 18px; }
+  .knee-camera-preview { min-height: 220px; }
+  .knee-session-metrics { gap: 7px; }
+  .knee-metric-tile { min-height: 98px; border-radius: 16px; }
+  .knee-metric-tile span { font-size: 13px; }
+  .knee-metric-tile strong { font-size: 32px; }
+  .knee-demo-animation svg { height: 145px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-person-moving .demo-moving-leg { animation: none; }
 }

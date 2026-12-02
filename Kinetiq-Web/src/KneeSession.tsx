@@ -41,16 +41,35 @@ export type KneeSessionReport = {
   averageExtensionAngle: number | null
   sets: SetReport[]
   repAngles: number[]
-    dataQualityNote: string
+  trackingEvents?: {
+    timestamp: string
+    event: 'legs_detected' | 'legs_not_detected'
+    confidence: number | null
+  }[]
+  dataQualityNote: string
+  safetyConfirmation?: {
+    spaceClear: boolean
+    supportStable: boolean
+    cameraReady: boolean
+    confirmedAt: string
+  }
   patientFeedback: {
     before: { rating: number | null; label: string; comment: string }
     during: { rating: number | null; label: string; comment: string }
+    postExercise?: { rating: number | null; label: string; comment: string }
   }
   aiAnalysisInput: {
+    safetyConfirmation?: {
+      spaceClear: boolean
+      supportStable: boolean
+      cameraReady: boolean
+      confirmedAt: string
+    }
     purpose: string
     priorityPatientFeedback: {
       beforeExercise: { rating: number | null; label: string; comment: string }
       duringExercise: { rating: number | null; label: string; comment: string }
+      postExercise?: { rating: number | null; label: string; comment: string }
       interpretation: string
     }
     metrics: string[]
@@ -87,8 +106,8 @@ const REQUIRED_RETURN_FRAMES = 3
 const MIN_VISIBILITY = 0.35
 const MIN_REP_INTERVAL_MS = 1000
 
-const REST_SETTING_KEY = 'kinetiq.ot.restSeconds'
-const REPORTS_KEY = 'kinetiq.sessionReports'
+const REST_SETTING_KEY = 'kinetiQ.ot.restSeconds'
+const REPORTS_KEY = 'kinetiQ.sessionReports'
 
 function calculateAngle(
   a: PosePoint,
@@ -155,7 +174,7 @@ function painLabel(score: number) {
   return 'Worst pain'
 }
 
-function KneeSession({ onBack, onComplete }: KneeSessionProps) {
+function KneeSession({ onComplete, onBack }: KneeSessionProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -183,6 +202,9 @@ function KneeSession({ onBack, onComplete }: KneeSessionProps) {
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>('ready')
   const [beforeFeeling, setBeforeFeeling] = useState<number | null>(null)
   const [beforeComment, setBeforeComment] = useState('')
+  const [workflowStage, setWorkflowStage] = useState<'pre' | 'safety' | 'exercise' | 'post'>('pre')
+  const [safetyChecks, setSafetyChecks] = useState([false, false, false])
+  const [safetyConfirmedAt, setSafetyConfirmedAt] = useState<string | null>(null)
   const [duringFeeling, setDuringFeeling] = useState<number | null>(null)
   const [duringComment, setDuringComment] = useState('')
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false)
@@ -792,17 +814,31 @@ function KneeSession({ onBack, onComplete }: KneeSessionProps) {
 
       dataQualityNote:
         'Angles are 2D webcam estimates and are not clinically validated. Camera position, occlusion, body orientation, and landmark quality can affect measurements.',
+      safetyConfirmation: {
+        spaceClear: safetyChecks[0],
+        supportStable: safetyChecks[1],
+        cameraReady: safetyChecks[2],
+        confirmedAt: safetyConfirmedAt || new Date().toISOString(),
+      },
       patientFeedback: {
         before: { rating: beforeFeeling, label: beforeFeeling === null ? 'Not provided' : painLabel(beforeFeeling), comment: beforeComment },
-        during: { rating: duringFeeling, label: duringFeeling === null ? 'Not provided' : painLabel(duringFeeling), comment: duringComment },
+        during: { rating: null, label: 'Not provided', comment: '' },
+        postExercise: { rating: duringFeeling, label: duringFeeling === null ? 'Not provided' : painLabel(duringFeeling), comment: duringComment },
       },
       aiAnalysisInput: {
         purpose:
           'Provide an OT-facing descriptive summary of this exercise session, not a diagnosis or treatment recommendation.',
+        safetyConfirmation: {
+          spaceClear: safetyChecks[0],
+          supportStable: safetyChecks[1],
+          cameraReady: safetyChecks[2],
+          confirmedAt: safetyConfirmedAt || new Date().toISOString(),
+        },
         priorityPatientFeedback: {
           beforeExercise: { rating: beforeFeeling, label: beforeFeeling === null ? 'Not provided' : painLabel(beforeFeeling), comment: beforeComment },
-          duringExercise: { rating: duringFeeling, label: duringFeeling === null ? 'Not provided' : painLabel(duringFeeling), comment: duringComment },
-          interpretation: "Treat patient-reported feelings and comments as high-priority context for OT review. Report them clearly, compare before and during ratings, and do not infer a diagnosis from the patient's self-reported pain or discomfort rating.",
+          duringExercise: { rating: null, label: 'Not provided', comment: '' },
+          postExercise: { rating: duringFeeling, label: duringFeeling === null ? 'Not provided' : painLabel(duringFeeling), comment: duringComment },
+          interpretation: "Treat patient-reported feelings and comments as high-priority context for OT review. Report them clearly, compare pre-exercise and post-exercise ratings, and do not infer a diagnosis from the patient's self-reported pain or discomfort rating.",
         },
         metrics: [
           'completed repetitions',
@@ -815,7 +851,7 @@ function KneeSession({ onBack, onComplete }: KneeSessionProps) {
         ],
 
         instruction:
-          'Lead the summary with the patient-reported before and during exercise feedback. Highlight any lower rating or discomfort comment for OT review. Then describe observed performance and data limitations. Do not infer pain, strength, diagnosis, or clinical range of motion.',
+          'Lead the summary with the patient-reported before- and after-exercise feedback. Highlight any lower rating or discomfort comment for OT review. Then describe observed performance and data limitations. Do not infer pain, strength, diagnosis, or clinical range of motion.',
       },
       
     }
@@ -841,7 +877,7 @@ function KneeSession({ onBack, onComplete }: KneeSessionProps) {
   }
 
   function startSession() {
-    if (!cameraOn || beforeFeeling === null) return
+    if (!cameraOn) return
 
     completionSentRef.current = false
     setDuringFeeling(null)
@@ -917,20 +953,6 @@ function KneeSession({ onBack, onComplete }: KneeSessionProps) {
     resetTrackingCounters()
   }
 
-  function endSession() {
-    if (
-      sessionStatusRef.current === 'exercising' ||
-      sessionStatusRef.current === 'resting' ||
-      sessionStatusRef.current === 'paused'
-    ) {
-      saveAndSendReport('incomplete')
-    }
-
-    window.speechSynthesis?.cancel()
-
-    stopCamera()
-    onBack()
-  }
 
   useEffect(() => {
     return () => {
@@ -942,110 +964,160 @@ function KneeSession({ onBack, onComplete }: KneeSessionProps) {
     }
   }, [])
 
-  const progress = (repetitions / TARGET_REPS) * 100
+  useEffect(() => {
+    if (sessionStatus === 'completed' && workflowStage === 'exercise') setWorkflowStage('post')
+  }, [sessionStatus, workflowStage])
 
+  // Keep the on-screen cue short and map it to the four agreed feedback colors.
+  const guidance = (() => {
+    if (error) return { tone: 'stop', message: 'Stop and check your position' }
+    if (
+      !cameraOn ||
+      /out of view|no body|waiting for|looking for|unreliable|reposition/i.test(trackingStatus)
+    ) {
+      return { tone: 'adjust', message: cameraOn ? 'Keep your leg in view' : 'Enable camera to begin' }
+    }
+    if (sessionStatus === 'resting') return { tone: 'continue', message: 'Rest and recover' }
+    if (sessionStatus === 'paused') return { tone: 'continue', message: 'Session paused' }
+    if (sessionStatus === 'completed') return { tone: 'good', message: 'Session complete!' }
+    if (sessionStatus === 'exercising' && kneeAngle !== null) {
+      return { tone: 'good', message: 'Keep going!' }
+    }
+    return { tone: 'continue', message: 'Ready when you are' }
+  })()
+
+
+  const updateSafetyCheck = (index: number, checked: boolean) => {
+    setSafetyChecks((previous) => previous.map((value, item) => item === index ? checked : value))
+  }
+
+  if (workflowStage === 'pre' || workflowStage === 'safety' || workflowStage === 'post') {
+    const isPre = workflowStage === 'pre'
+    const isSafety = workflowStage === 'safety'
+    const isPost = workflowStage === 'post'
+    const selectedPain = isPost ? duringFeeling : beforeFeeling
+    const setSelectedPain = isPost ? setDuringFeeling : setBeforeFeeling
+    const selectedComment = isPost ? duringComment : beforeComment
+    const setSelectedComment = isPost ? setDuringComment : setBeforeComment
+    const feedbackId = isPost ? 'post-exercise-feedback-comment' : 'pre-exercise-feedback-comment'
+    return (
+      <div className="dashboard">
+        <header className="app-header">
+          <button
+            type="button"
+            className="header-brand header-brand-button"
+            onClick={onBack}
+            aria-label="Return to patient home"
+            title="Return to patient home"
+          >
+            <span className="mini-mark" aria-hidden="true">
+              <svg viewBox="0 0 100 100" fill="none">
+                <path d="M50 10 C72 25 80 40 50 50 C20 60 28 75 50 90" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                <path d="M20 35 C35 15 65 15 80 35 C95 55 65 85 35 65" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+              </svg>
+            </span>
+            <span>kinetiQ</span>
+          </button>
+        </header>
+        <main className="session-content workflow-gate">
+          <span className="eyebrow">PATIENT EXERCISE WORKFLOW</span>
+          <p className="workflow-step">{isPre ? 'STEP 1 OF 4' : isSafety ? 'STEP 2 OF 4' : 'STEP 4 OF 4'}</p>
+          <h1>{isPre ? 'How are you feeling?' : isSafety ? 'Check your space' : 'How are you feeling now?'}</h1>
+          {!isPre && <p className="session-subtitle">{isSafety ? 'Make sure you are safe and ready before you start.' : 'Please share how you feel after the exercise.'}</p>}
+          {(isPre || isPost) && <section className="patient-feedback-card workflow-feedback-card">
+            <h2>{isPre ? 'Pain or discomfort before exercise' : 'Pain or discomfort after exercise'}</h2>
+            <p>Choose a number from 0 to 10.</p>
+            <div className="pain-scale" role="group" aria-label={isPre ? 'Pain before exercise, from zero to ten' : 'Pain after exercise, from zero to ten'}>
+              {Array.from({ length: 11 }, (_, value) => (
+                <button key={value} type="button" className={`pain-scale-button pain-level-${value}${selectedPain === value ? ' selected' : ''}`} aria-label={`${value} out of 10`} aria-pressed={selectedPain === value} onClick={() => setSelectedPain(value)}>{value}</button>
+              ))}
+            </div>
+            <div className="pain-scale-anchors" aria-hidden="true"><span><strong>0</strong>No pain</span><span><strong>5</strong>Moderate</span><span><strong>10</strong>Worst pain</span></div>
+            <>
+              <textarea id={feedbackId} className="feedback-comment-input" value={selectedComment} onChange={(event) => setSelectedComment(event.target.value)} rows={3} placeholder="Add an optional comment." />
+            </>
+          </section>}
+          {isSafety && <section className="workflow-safety-card">
+            <div className="workflow-video-placeholder" aria-label="Instructional video placeholder"></div>
+            <h2>Before you begin</h2>
+            <p>Check each item. You can continue when all three are checked.</p>
+            <label><input type="checkbox" checked={safetyChecks[0]} onChange={(event) => updateSafetyCheck(0, event.target.checked)} /> My exercise space is clear.</label>
+            <label><input type="checkbox" checked={safetyChecks[1]} onChange={(event) => updateSafetyCheck(1, event.target.checked)} /> My chair or support is stable.</label>
+            <label><input type="checkbox" checked={safetyChecks[2]} onChange={(event) => updateSafetyCheck(2, event.target.checked)} /> My camera is ready.</label>
+          </section>}
+          <div className="workflow-actions">
+            {isPre && <button className="primary-action" disabled={beforeFeeling === null} onClick={() => setWorkflowStage('safety')}>Continue</button>}
+            {isSafety && <button className="primary-action" disabled={!safetyChecks.every(Boolean)} onClick={() => { setSafetyConfirmedAt(new Date().toISOString()); setWorkflowStage('exercise') }}>I'm ready</button>}
+            {isPost && <button className="primary-action" disabled={duringFeeling === null} onClick={() => { setFeedbackSubmitted(true); saveAndSendReport('completed') }}>Submit and finish</button>}
+          </div>
+        </main>
+      </div>
+    )
+  }
 
   return (
-    <div className="dashboard">
-      <header className="app-header">
-        <div className="header-brand">
-          <span className="mini-mark">k.</span>
-          <span>kinetiq</span>
-        </div>
-
-        <button className="logout-button" onClick={endSession}>
-          Exit session
+    <div className="dashboard knee-session-dashboard">
+      <header className="app-header knee-session-header">
+        <button
+          type="button"
+          className="knee-session-wordmark header-brand-button"
+          onClick={onBack}
+          aria-label="Return to patient home"
+          title="Return to patient home"
+        >
+          <span className="knee-session-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 100 100" fill="none">
+              <path
+                d="M50 10 C72 25 80 40 50 50 C20 60 28 75 50 90"
+                stroke="currentColor"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M20 35 C35 15 65 15 80 35 C95 55 65 85 35 65"
+                stroke="currentColor"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </span>
+          <span>kinetiQ</span>
         </button>
+        <span className="knee-header-spacer" aria-hidden="true" />
       </header>
 
-      <main className="session-content">
-        <button className="back-link" onClick={endSession}>
-          ← Back to dashboard
-        </button>
-
+      <main className="session-content knee-session-content">
         <span className="eyebrow">KNEE REHABILITATION</span>
+        <h1>Exercise Session</h1>
 
-        <h1>Exercise session</h1>
+        <div className={`live-guidance-banner guidance-${guidance.tone}`} role="status" aria-live="polite">
+          <span className="guidance-symbol" aria-hidden="true">
+            {guidance.tone === 'good' ? '✓' : guidance.tone === 'stop' ? '!' : guidance.tone === 'adjust' ? '↗' : '●'}
+          </span>
+          <span>{guidance.message}</span>
+        </div>
 
-        <p className="session-subtitle">
-          Sit sideways to the camera with your hip, knee and ankle visible.
-        </p>
-
-        <section className="patient-feedback-card pre-exercise-feedback" aria-labelledby="before-feedback-title">
-          <h2 id="before-feedback-title">How do you feel right now?</h2>
-          <p>Choose a number from 0 to 10 for your pain or discomfort.</p>
-          <div className="pain-scale" role="group" aria-label="Pain or discomfort before exercise, from zero to ten">
-            {Array.from({ length: 11 }, (_, value) => (
-              <button
-                key={value}
-                type="button"
-                className={`pain-scale-button pain-level-${value}${beforeFeeling === value ? ' selected' : ''}`}
-                aria-label={`${value} out of 10`}
-                aria-pressed={beforeFeeling === value}
-                onClick={() => setBeforeFeeling(value)}
-              >
-                {value}
-              </button>
-            ))}
-          </div>
-          <div className="pain-scale-anchors" aria-hidden="true">
-            <span><strong>0</strong>No pain</span>
-            <span><strong>5</strong>Moderate</span>
-            <span><strong>10</strong>Worst pain</span>
-          </div>
-          <label className="feedback-comment-label" htmlFor="before-feedback-comment">
-            <strong>Anything else your therapist should know?</strong>
-            <span>Optional</span>
-          </label>
-          <textarea
-            id="before-feedback-comment"
-            className="feedback-comment-input"
-            value={beforeComment}
-            onChange={(event) => setBeforeComment(event.target.value)}
-            rows={3}
-            placeholder="Example: My knee feels stiff this morning."
-          />
-        </section>
-
-        {/* CAMERA AND MOVEMENT ANALYSIS SIDE BY SIDE */}
-        <div className="session-layout">
-          <div className="camera-card">
+        <div className="knee-session-layout">
+          <section className="camera-card knee-camera-card">
             <div className="camera-heading">
               <div>
-                <strong>Live movement tracking</strong>
+                <strong>LIVE CAMERA</strong>
                 <p>Keep your hip, knee and ankle visible.</p>
               </div>
-
-              <span
-                className={
-                  cameraOn
-                    ? 'camera-status active'
-                    : 'camera-status'
-                }
-              >
-                {cameraOn ? 'Camera connected' : 'Camera off'}
+              <span className={`camera-status ${cameraOn ? 'active' : ''}`}>
+                <span className="status-dot" /> {cameraOn ? 'Tracking' : 'Camera off'}
               </span>
             </div>
 
-            <div className="camera-preview">
+            <div className="camera-preview knee-camera-preview">
               {cameraOn ? (
                 <div className="pose-stage">
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    className="camera-video"
-                  />
-
-                  <canvas
-                    ref={canvasRef}
-                    className="pose-canvas"
-                  />
+                  <video ref={videoRef} autoPlay playsInline muted className="camera-video" />
+                  <canvas ref={canvasRef} className="pose-canvas" />
                 </div>
               ) : (
                 <div className="camera-placeholder">
-                  <div className="camera-symbol">◎</div>
+                  <div className="camera-symbol">▣</div>
                   <button type="button" className="preview-enable-button" onClick={startCamera}>Enable camera</button>
                 </div>
               )}
@@ -1054,248 +1126,69 @@ function KneeSession({ onBack, onComplete }: KneeSessionProps) {
             <div className="tracking-indicator">
               <span className="tracking-dot" />
               <span>{trackingStatus}</span>
-              {sessionStatus === 'exercising' && (
-                <span> · {trackedLegLabel}</span>
-              )}
+              {sessionStatus === 'exercising' && <span> · {trackedLegLabel}</span>}
             </div>
-
             {error && <p className="camera-error">{error}</p>}
-
             {cameraOn && <button className="secondary-action" onClick={stopCamera}>Turn camera off</button>}
-          </div>
+          </section>
 
-        <section className="session-analysis-panel session-side-panel">
-          <div className="analysis-heading">
-            <div>
-              <span className="eyebrow">MOVEMENT ANALYSIS</span>
-              <h2>Seated knee extension</h2>
-            </div>
-
-            <span
-              className={`camera-status ${
-                sessionStatus === 'exercising' ? 'active' : ''
-              }`}
-            >
-              {sessionStatus === 'exercising'
-                ? 'Tracking active'
-                : sessionStatus === 'resting'
-                  ? 'Rest period'
-                  : sessionStatus === 'completed'
-                    ? 'Complete'
-                    : sessionStatus === 'paused'
-                      ? 'Paused'
-                      : 'Ready'}
-            </span>
-          </div>
-
-          <div className="analysis-metrics">
-            <div className="analysis-metric">
-              <span>LIVE KNEE ANGLE</span>
-              <strong>
-                {kneeAngle !== null ? `${kneeAngle}°` : '--'}
-              </strong>
-            </div>
-
-            <div className="analysis-metric">
-              <span>REPETITIONS</span>
-              <strong>{repetitions}/{TARGET_REPS}</strong>
-            </div>
-
-            <div className="analysis-metric">
-              <span>SET</span>
-              <strong>{setNumber}/{TARGET_SETS}</strong>
-            </div>
-
-          </div>
-
-          <p className="analysis-feedback">{movementMessage}</p>
-
-          <div className="analysis-progress">
-            <div style={{ width: `${progress}%` }} />
-          </div>
-
-          {sessionStatus === 'resting' && (
-            <div className="rest-panel">
-              <span className="eyebrow">
-                {restPhase === 'set'
-                  ? 'REST BETWEEN SETS'
-                  : 'POST-EXERCISE RECOVERY'}
-              </span>
-
-              <strong>{restRemaining}s</strong>
-
-              <p>
-                {restPhase === 'set'
-                  ? 'Your next set begins automatically when the timer ends.'
-                  : 'Your session report will be finalized when recovery ends.'}
-              </p>
-            </div>
-          )}
-
-          {sessionStatus === 'completed' && !feedbackSubmitted && (
-            <section className="patient-feedback-card post-exercise-feedback" aria-labelledby="during-feedback-title">
-              <h3 id="during-feedback-title">How did you feel during the exercise?</h3>
-              <p>Choose a number from 0 to 10 for your pain or discomfort.</p>
-              <div className="pain-scale" role="group" aria-label="Pain or discomfort during exercise, from zero to ten">
-                {Array.from({ length: 11 }, (_, value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={`pain-scale-button pain-level-${value}${duringFeeling === value ? ' selected' : ''}`}
-                    aria-label={`${value} out of 10`}
-                    aria-pressed={duringFeeling === value}
-                    onClick={() => setDuringFeeling(value)}
-                  >
-                    {value}
-                  </button>
-                ))}
+          <div className="knee-session-side-column">
+            <section className="exercise-demo-card">
+              <div className="knee-card-heading">
+                <span className="demo-play-icon" aria-hidden="true">▶</span>
+                <strong>EXERCISE DEMONSTRATION</strong>
               </div>
-              <div className="pain-scale-anchors" aria-hidden="true">
-                <span><strong>0</strong>No pain</span>
-                <span><strong>5</strong>Moderate</span>
-                <span><strong>10</strong>Worst pain</span>
+              <div className="knee-demo-animation" role="img" aria-label="Seated knee extension: bend your knee, then slowly straighten your leg">
+                <svg viewBox="0 0 620 220" aria-hidden="true">
+                  <g className="demo-person demo-person-static" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="112" cy="40" r="18" />
+                    <path d="M105 60 L105 132 L165 132 L165 175 M105 88 L145 111 L180 111" />
+                    <path d="M105 132 L83 175 L185 175" />
+                    <path d="M145 111 L145 142 L165 155" />
+                  </g>
+                  <path d="M260 108 H335 M315 88 L337 108 L315 128" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+                  <g className="demo-person demo-person-moving" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="438" cy="40" r="18" />
+                    <path d="M431 60 L431 132 L491 132 L491 175 M431 88 L471 111 L506 111" />
+                    <path d="M431 132 L409 175 L511 175" />
+                    <path className="demo-moving-leg" d="M471 111 L506 111 L556 111" />
+                    <path d="M556 111 L565 121" />
+                  </g>
+                  <path d="M548 85 L558 67 M572 91 L590 81" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                </svg>
+                <div className="demo-caption">Bend <span>→</span> Slowly straighten</div>
               </div>
-              <label className="feedback-comment-label" htmlFor="during-feedback-comment">
-                <strong>Anything else your therapist should know?</strong>
-                <span>Optional</span>
-              </label>
-              <textarea
-                id="during-feedback-comment"
-                className="feedback-comment-input"
-                value={duringComment}
-                onChange={(event) => setDuringComment(event.target.value)}
-                rows={3}
-                placeholder="Example: My knee felt sore when I straightened it."
-              />
-              <button className="primary-action" disabled={duringFeeling === null} onClick={() => { setFeedbackSubmitted(true); saveAndSendReport('completed') }}>
-                Save feedback and finish
-              </button>
             </section>
-          )}
-          {sessionStatus === 'completed' && feedbackSubmitted && (
-            <p className="analysis-feedback" role="status">Your feedback has been saved for your therapist.</p>
-          )}
 
-          <div className="analysis-controls">
-            {sessionStatus === 'ready' && (
-              <button
-                className="primary-action"
-                disabled={!cameraOn || beforeFeeling === null}
-                onClick={startSession}
-              >
-                Start
-              </button>
-            )}
+            <div className="knee-session-metrics">
+              <div className="knee-metric-tile">
+                <span>REPS</span>
+                <strong>{repetitions}/{TARGET_REPS}</strong>
+              </div>
+              <div className="knee-metric-tile">
+                <span>SETS</span>
+                <strong>{setNumber}/{TARGET_SETS}</strong>
+              </div>
+              <div className={`knee-metric-tile ${sessionStatus === 'resting' ? 'resting' : ''}`}>
+                <span>REST</span>
+                <strong>{sessionStatus === 'resting' ? `${restRemaining}s` : `${restDuration}s`}</strong>
+              </div>
+            </div>
 
-            {sessionStatus === 'exercising' && (
-              <button
-                className="primary-action"
-                onClick={pauseSession}
-              >
-                Pause session
-              </button>
-            )}
-
-            {sessionStatus === 'paused' && (
-              <button
-                className="primary-action"
-                onClick={resumeSession}
-              >
-                Resume session →
-              </button>
-            )}
-
-            {sessionStatus === 'resting' && (
-              <button
-                className="primary-action"
-                onClick={pauseSession}
-              >
-                Pause session
-              </button>
-            )}
-
+            <div className="knee-session-controls">
+              {sessionStatus === 'ready' && <button className="primary-action" disabled={!cameraOn} onClick={startSession}>Start</button>}
+              {sessionStatus === 'exercising' && <button className="primary-action" onClick={pauseSession}>Pause session</button>}
+              {sessionStatus === 'paused' && <button className="primary-action" onClick={resumeSession}>Resume session</button>}
+              {sessionStatus === 'resting' && <button className="primary-action" onClick={pauseSession}>Pause session</button>}
+            </div>
             {sessionStatus === 'completed' && feedbackSubmitted && (
-              <button
-                className="primary-action"
-                onClick={endSession}
-              >
-                Return to dashboard
-              </button>
+              <p className="analysis-feedback" role="status">Your feedback has been saved for your therapist.</p>
             )}
           </div>
-        </section>
         </div>
 
-          <aside className="exercise-guide">
-            <span className="eyebrow">YOUR MOVEMENT GUIDE</span>
-
-            <h2>How to perform the movement</h2>
-
-            <p className="guide-intro">
-              Sit tall with your feet on the floor. Slowly straighten
-              one knee, then lower your foot with control.
-            </p>
-
-            <div
-              className="movement-diagram"
-              role="img"
-              aria-label="Seated knee bend then straighten illustration"
-            >
-              <div className="diagram-step">
-                <svg viewBox="0 0 150 145" aria-hidden="true">
-                  <path d="M18 126 H132 M43 70 V111 H65 M39 111 V130 M65 111 V130" />
-                  <circle cx="58" cy="19" r="10" />
-                  <path d="M58 30 L55 64 L76 76 M55 64 L43 70 M76 76 L101 76 L101 96 L84 115 L104 115 M58 36 L39 53" />
-                </svg>
-
-                <strong>1. Bend</strong>
-                <span>Start with your knee bent.</span>
-              </div>
-
-              <div className="diagram-arrow">→</div>
-
-              <div className="diagram-step">
-                <svg viewBox="0 0 150 145" aria-hidden="true">
-                  <path d="M18 126 H132 M43 70 V111 H65 M39 111 V130 M65 111 V130" />
-                  <circle cx="58" cy="19" r="10" />
-                  <path d="M58 30 L55 64 L76 76 M55 64 L43 70 M76 76 L101 76 L124 76 L130 83 M58 36 L39 53" />
-                </svg>
-
-                <strong>2. Straighten</strong>
-                <span>Extend past 110°, then return.</span>
-              </div>
-            </div>
-
-            <div className="guide-tip">
-              <strong>Remember</strong>
-              <p>
-                Keep your thigh still, move slowly, and avoid forcing
-                your knee straight.
-              </p>
-            </div>
-
-            <div className="camera-position-tip">
-              <span className="eyebrow">CAMERA POSITION</span>
-              <p>
-                Place the camera at knee height, a few feet away.
-                Sit side-on so your hip, knee, and ankle are visible.
-              </p>
-            </div>
-
-            <div className="guide-tip">
-              <strong>OT-prescribed rest</strong>
-              <p>
-                {restDuration} seconds between sets and after the exercise.
-              </p>
-            </div>
-          </aside>
-
-        <p className="demo-note">
-          Experimental movement tracking. Knee angles are estimated
-          from a 2D webcam view and are not clinically validated.
-          Camera position and landmark quality affect measurements.
-          Stop if you experience pain and follow your therapist's
-          instructions.
+        <p className="demo-note knee-demo-note">
+          Experimental movement tracking. Knee angles are estimated from a 2D webcam view and are not clinically validated. Stop if you experience pain and follow your therapist's instructions.
         </p>
       </main>
     </div>
