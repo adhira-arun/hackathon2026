@@ -1140,6 +1140,9 @@ function OtDashboard({
   const [selectedReport, setSelectedReport] = useState<SessionReport | null>(null)
   const [restSeconds, setRestSeconds] = useState(DEFAULT_REST_SECONDS)
   const [restSaved, setRestSaved] = useState(false)
+  const [activeView, setActiveView] = useState<'overview' | 'patients' | 'reports' | 'settings'>('overview')
+  const [patientQuery, setPatientQuery] = useState('')
+  const [reportQuery, setReportQuery] = useState('')
 
   function openPatient(patient: Account) {
     setSelectedPatient(patient)
@@ -1164,6 +1167,12 @@ function OtDashboard({
   const patientReports = selectedPatient
     ? sortedReports.filter((report) => report.patientName === selectedPatient.name)
     : []
+  const filteredPatients = patients.filter((patient) =>
+    `${patient.name} ${patient.role === 'knee' ? 'knee rehabilitation' : 'neck rehabilitation'}`.toLowerCase().includes(patientQuery.toLowerCase())
+  )
+  const filteredReports = sortedReports.filter((report) =>
+    `${report.patientName} ${report.exercise} ${report.status}`.toLowerCase().includes(reportQuery.toLowerCase())
+  )
 
   return (
     <div className="dashboard ot-dashboard">
@@ -1175,28 +1184,39 @@ function OtDashboard({
         toggleTheme={toggleTheme}
       />
 
-      <main className="dashboard-content ot-content">
-        <span className="eyebrow">CLINICAL WORKSPACE</span>
-        <h2>Good evening, Dr. Who.</h2>
-        <p className="dashboard-subtitle">
-          Manage patient programs, review session reports, and personalize recovery settings.
-        </p>
+      <div className="ot-shell">
+        <aside className="ot-sidebar" aria-label="Therapist navigation">
+          <div className="ot-sidebar-brand"><BrandLogo /><span>THERAPIST WORKSPACE</span></div>
+          <nav className="ot-nav">
+            {([['overview', 'Overview', '⌂'], ['patients', 'Patients', '♙'], ['reports', 'Reports', '▤'], ['settings', 'Settings', '⚙']] as const).map(([view, label, icon]) => (
+              <button key={view} className={activeView === view && !selectedPatient ? 'active' : ''} onClick={() => { setSelectedPatient(null); setSelectedReport(null); setActiveView(view); setRestSaved(false) }} aria-current={activeView === view && !selectedPatient ? 'page' : undefined}>
+                <span aria-hidden="true">{icon}</span>{label}
+                {view === 'patients' && <small>{patients.length}</small>}
+                {view === 'reports' && <small>{sortedReports.length}</small>}
+              </button>
+            ))}
+          </nav>
+          <div className="ot-sidebar-footer"><span className="ot-sidebar-avatar">{account.name.split(' ').map((part) => part[0]).join('')}</span><div><strong>{account.name}</strong><small>Occupational therapist</small></div></div>
+        </aside>
+
+        <main className="dashboard-content ot-content ot-main">
+        <div className="ot-page-heading"><div><span className="eyebrow">CLINICAL WORKSPACE</span><h2>{selectedPatient ? selectedPatient.name : activeView === 'overview' ? `Welcome back, ${account.name}` : activeView === 'patients' ? 'Patient directory' : activeView === 'reports' ? 'Session reports' : 'Workspace settings'}</h2><p className="dashboard-subtitle">{selectedPatient ? 'Review patient history, session performance, and individual program settings.' : activeView === 'overview' ? 'A clear view of your patient roster and recent rehabilitation activity.' : activeView === 'patients' ? 'Search and open the patient records currently in this workspace.' : activeView === 'reports' ? 'Review session data recorded by your patients.' : 'Manage patient-specific exercise settings and workspace preferences.'}</p></div>
+        { !selectedPatient && <button className="secondary-action" onClick={onReportsRefresh}>↻ Refresh reports</button> }
+        </div>
 
         {!selectedPatient ? (
           <>
-            <div className="ot-section-header">
+            {(activeView === 'overview' || activeView === 'patients' || activeView === 'settings') && <div className="ot-section-header">
               <div>
-                <span className="eyebrow">PATIENT MANAGEMENT</span>
-                <h3>My patients</h3>
-                <p className="ot-section-subtitle">Select a patient to view their reports and individual program settings.</p>
+                <span className="eyebrow">{activeView === 'settings' ? 'PATIENT CONTROLS' : 'PATIENT MANAGEMENT'}</span>
+                <h3>{activeView === 'settings' ? 'Individual program settings' : 'My patients'}</h3>
+                <p className="ot-section-subtitle">{activeView === 'settings' ? 'Open a patient record to adjust their rest interval.' : 'Select a patient to view their reports and individual program settings.'}</p>
               </div>
-              <button className="secondary-action" onClick={onReportsRefresh}>
-                Refresh reports
-              </button>
-            </div>
+              <input className="ot-search" aria-label="Search patients" placeholder="Search patients…" value={patientQuery} onChange={(event) => setPatientQuery(event.target.value)} />
+            </div>}
 
-            <div className="ot-patient-grid">
-              {patients.map((patient) => {
+            {(activeView === 'overview' || activeView === 'patients' || activeView === 'settings') && <div className="ot-patient-grid">
+              {filteredPatients.map((patient) => {
                 const count = sortedReports.filter(
                   (report) => report.patientName === patient.name
                 ).length
@@ -1221,9 +1241,10 @@ function OtDashboard({
                   </button>
                 )
               })}
-            </div>
+              {!filteredPatients.length && <p className="empty-reports">No patient records match “{patientQuery}”.</p>}
+            </div>}
 
-            <section className="ot-overview-card">
+            {activeView === 'overview' && <section className="ot-overview-card">
               <span className="eyebrow">RECENT ACTIVITY</span>
               <h3>Latest session reports</h3>
               {sortedReports.length ? (
@@ -1252,7 +1273,9 @@ function OtDashboard({
               ) : (
                 <p className="empty-reports">Completed patient sessions will appear here.</p>
               )}
-            </section>
+            </section>}
+
+            {activeView === 'reports' && <section className="ot-overview-card ot-global-reports"><div className="ot-section-header"><div><span className="eyebrow">REPORT LIBRARY</span><h3>All session reports</h3><p className="ot-section-subtitle">Search by patient, exercise, or report status.</p></div><input className="ot-search" aria-label="Search session reports" placeholder="Search reports…" value={reportQuery} onChange={(event) => setReportQuery(event.target.value)} /></div>{filteredReports.length ? <div className="ot-recent-list">{filteredReports.map((report) => <button className="ot-recent-row" key={report.id} onClick={() => { const patient = patients.find((item) => item.name === report.patientName); if (patient) { setSelectedPatient(patient); setRestSeconds(readPatientRestSeconds(patient.username)); setSelectedReport(report) } }}><span><strong>{report.patientName}</strong><small>{report.exercise} · {new Date(report.completedAt).toLocaleString()} · {report.status}</small></span><span>{report.totalRepetitions} reps →</span></button>)}</div> : <p className="empty-reports">{sortedReports.length ? 'No reports match your search.' : 'Completed patient sessions will appear here.'}</p>}</section>}
           </>
         ) : (
           <>
@@ -1447,7 +1470,8 @@ function OtDashboard({
         <p className="demo-note">
           Fictional demonstration data · Local browser storage only · Not for clinical decision-making.
         </p>
-      </main>
+        </main>
+      </div>
     </div>
   )
 }

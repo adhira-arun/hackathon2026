@@ -4128,3 +4128,88 @@ width: 82px; }
 @media (prefers-reduced-motion: reduce) {
   .demo-person-moving .demo-moving-leg { animation: none; }
 }
+
+/* =========================================================
+   KINETIQ THERAPIST WORKSPACE — scalable clinical SaaS shell
+   Scoped to the OT portal; patient and exercise screens unchanged.
+   ========================================================= */
+.ot-dashboard { min-height: 100vh; background: var(--page-bg, #f7f5f0); }
+.ot-dashboard .ot-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: calc(100vh - 76px); }
+.ot-dashboard .ot-sidebar { display: flex; flex-direction: column; gap: 28px; padding: 28px 18px 20px; background: #efede7; border-right: 1px solid #ded9cf; }
+.ot-dashboard .ot-sidebar-brand { display: flex; flex-direction: column; gap: 12px; padding: 0 12px; }
+.ot-dashboard .ot-sidebar-brand > span { color: #777166; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+.ot-dashboard .ot-sidebar-brand .brand-logo, .ot-dashboard .ot-sidebar-brand > div { max-width: 145px; }
+.ot-dashboard .ot-nav { display: grid; gap: 7px; }
+.ot-dashboard .ot-nav button { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 48px; padding: 0 13px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #5c594f; text-align: left; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ot-dashboard .ot-nav button > span { width: 22px; color: #827b6e; font-size: 18px; text-align: center; }
+.ot-dashboard .ot-nav button small { margin-left: auto; min-width: 24px; padding: 3px 7px; border-radius: 20px; background: #e1ddd4; color: #555147; text-align: center; font-size: 11px; }
+.ot-dashboard .ot-nav button:hover { background: rgba(255,255,255,.55); }
+.ot-dashboard .ot-nav button.active { background: #fffdf9; border-color: #ded8cc; color: #39372f; box-shadow: 0 2px 8px rgba(50,45,35,.04); }
+.ot-dashboard .ot-nav button.active > span { color: #78836f; }
+.ot-dashboard .ot-nav button:focus-visible, .ot-dashboard .ot-search:focus-visible { outline: 3px solid #7f8b76; outline-offset: 2px; }
+.ot-dashboard .ot-sidebar-footer { display: flex; align-items: center; gap: 11px; margin-top: auto; padding: 18px 8px 0; border-top: 1px solid #d9d4ca; }
+.ot-dashboard .ot-sidebar-avatar { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 50%; background: #d9d3c7; color: #4e4a40; font-family: 'Playfair Display',serif; }
+.ot-dashboard .ot-sidebar-footer div { display: grid; gap: 3px; min-width: 0; }
+.ot-dashboard .ot-sidebar-footer strong { color: #403e37; font-size: 13px; }
+.ot-dashboard .ot-sidebar-footer small { color: #777166; font-size: 11px; }
+.ot-dashboard .ot-main { width: 100%; max-width: 1440px; margin: 0 auto; padding: 42px clamp(22px, 4vw, 64px) 56px; }
+.ot-dashboard .ot-page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+.ot-dashboard .ot-page-heading h2 { margin: 8px 0 8px; color: #39372f; font-size: clamp(30px, 3vw, 39px); }
+.ot-dashboard .ot-page-heading .dashboard-subtitle { margin: 0; max-width: 700px; text-align: left; }
+.ot-dashboard .ot-metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 15px; margin: 0 0 36px; }
+.ot-dashboard .ot-metrics-grid article { display: flex; flex-direction: column; gap: 8px; min-height: 132px; padding: 20px 22px; border: 1px solid #e3ded4; border-radius: 12px; background: #fffdf9; }
+.ot-dashboard .ot-metrics-grid article > span { color: #827b6e; font-size: 10px; font-weight: 700; letter-spacing: 1.1px; }
+.ot-dashboard .ot-metrics-grid article strong { color: #454238; font-family: 'Playfair Display',serif; font-size: 36px; font-weight: 400; }
+.ot-dashboard .ot-metrics-grid article small { color: #817b70; font-size: 12px; }
+.ot-dashboard .ot-section-header { gap: 20px; }
+.ot-dashboard .ot-search { width: min(100%, 280px); min-height: 44px; padding: 10px 13px; border: 1px solid #d9d3c8; border-radius: 8px; background: #fffdf9; color: #3e3b33; font: inherit; font-size: 14px; }
+.ot-dashboard .ot-patient-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.ot-dashboard .ot-patient-card { min-height: 112px; border-radius: 11px; text-align: left; }
+.ot-dashboard .ot-overview-card { margin-top: 34px; padding: 25px; border: 1px solid #e3ded4; border-radius: 12px; background: #fffdf9; }
+.ot-dashboard .ot-overview-card h3 { margin: 8px 0 18px; color: #454238; font-family: 'Playfair Display',serif; font-size: 25px; font-weight: 400; }
+.ot-dashboard .ot-recent-row { min-height: 68px; padding: 14px 8px; }
+.ot-dashboard .ot-global-reports { margin-top: 0; }
+.ot-dashboard .ot-global-reports .ot-section-header { margin: 0 0 12px; }
+.ot-dashboard .ot-global-reports .ot-section-header h3 { margin-bottom: 7px; }
+.ot-dashboard .ot-patient-profile, .ot-dashboard .ot-settings-card, .ot-dashboard .report-detail { border-radius: 12px; }
+.ot-dashboard .ot-back-link { margin-bottom: 20px; }
+.ot-dashboard .ot-content > .demo-note { margin-top: 38px; color: #827b70; font-size: 12px; }
+
+html[data-theme='dark'] .ot-dashboard .ot-sidebar { background: #252720; border-color: #414238; }
+html[data-theme='dark'] .ot-dashboard .ot-sidebar-brand > span,
+html[data-theme='dark'] .ot-dashboard .ot-sidebar-footer small { color: #b8b4a8; }
+html[data-theme='dark'] .ot-dashboard .ot-nav button { color: #d2cfc4; }
+html[data-theme='dark'] .ot-dashboard .ot-nav button > span { color: #b4b09f; }
+html[data-theme='dark'] .ot-dashboard .ot-nav button.active,
+html[data-theme='dark'] .ot-dashboard .ot-overview-card,
+html[data-theme='dark'] .ot-dashboard .ot-metrics-grid article,
+html[data-theme='dark'] .ot-dashboard .ot-search { background: #303229; border-color: #4a4b40; color: #eeeade; }
+html[data-theme='dark'] .ot-dashboard .ot-page-heading h2,
+html[data-theme='dark'] .ot-dashboard .ot-metrics-grid article strong,
+html[data-theme='dark'] .ot-dashboard .ot-overview-card h3,
+html[data-theme='dark'] .ot-dashboard .ot-sidebar-footer strong { color: #f0ecdf; }
+html[data-theme='dark'] .ot-dashboard .ot-metrics-grid article > span,
+html[data-theme='dark'] .ot-dashboard .ot-metrics-grid article small { color: #c1bcae; }
+
+@media (max-width: 1000px) {
+  .ot-dashboard .ot-shell { grid-template-columns: 205px minmax(0,1fr); }
+  .ot-dashboard .ot-main { padding: 34px 26px 48px; }
+  .ot-dashboard .ot-patient-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 700px) {
+  .ot-dashboard .ot-shell { display: block; }
+  .ot-dashboard .ot-sidebar { gap: 12px; padding: 12px 14px; border-right: 0; border-bottom: 1px solid #ded9cf; }
+  .ot-dashboard .ot-sidebar-brand { display: none; }
+  .ot-dashboard .ot-nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+  .ot-dashboard .ot-nav button { justify-content: center; flex-direction: column; gap: 3px; min-height: 58px; padding: 5px 2px; font-size: 11px; }
+  .ot-dashboard .ot-nav button > span { width: auto; font-size: 17px; }
+  .ot-dashboard .ot-nav button small { display: none; }
+  .ot-dashboard .ot-sidebar-footer { display: none; }
+  .ot-dashboard .ot-main { padding: 28px 18px 42px; }
+  .ot-dashboard .ot-page-heading { align-items: flex-start; flex-direction: column; gap: 15px; }
+  .ot-dashboard .ot-metrics-grid { grid-template-columns: 1fr; gap: 10px; }
+  .ot-dashboard .ot-metrics-grid article { min-height: 105px; }
+  .ot-dashboard .ot-section-header { align-items: stretch; flex-direction: column; }
+  .ot-dashboard .ot-search { width: 100%; }
+  .ot-dashboard .ot-overview-card { padding: 18px; }
+}
